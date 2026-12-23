@@ -1,15 +1,13 @@
-#Actionableitems , decision , questions 
+# Actionable items, decisions, questions
 
-from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
+from core.llm import get_llm as _get_llm
+
 
 def get_llm():
-    return ChatOllama(
-        model="gemma2:2b",
-        temperature=0
-    )
+    return _get_llm(temperature=0)
 
 
 def build_chain(system_prompt: str):
@@ -60,4 +58,3 @@ def extract_questions(transcript: str) -> str:
     )
 
     return chain.invoke({"text": transcript})
-

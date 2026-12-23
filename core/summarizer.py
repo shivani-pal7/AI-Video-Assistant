@@ -1,16 +1,13 @@
-
-from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from core.llm import get_llm as _get_llm
 
-# 1. Local LLM
+
+# 1. LLM (Mistral by default, Ollama if LLM_PROVIDER=ollama)
 def get_llm():
-    return ChatOllama(
-        model="gemma2:2b",
-        temperature=0.3
-    )
+    return _get_llm(temperature=0.3)
 
 
 # 2. Split transcript into chunks
