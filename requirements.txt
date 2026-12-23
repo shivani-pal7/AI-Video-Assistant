@@ -1,15 +1,17 @@
 streamlit>=1.38.0
 
 # Audio / video ingestion
-yt-dlp
+yt-dlp[default]
 pydub
 
-# LangChain + Mistral
+# LangChain + LLM providers (only the one in LLM_PROVIDER is used)
 langchain>=0.3.0
 langchain-core>=0.3.0
 langchain-community>=0.3.0
-langchain-mistralai>=0.2.0
 langchain-text-splitters>=0.3.0
+langchain-google-genai
+langchain-groq
+langchain-mistralai>=0.2.0
 
 # RAG (in-memory Chroma + fastembed, no torch)
 chromadb>=0.5.5

@@ -1,20 +1,57 @@
+import os
+import shutil
+import tempfile
 
 import yt_dlp
-import os
 from pydub import AudioSegment
 
 DOWNLOAD_DIR = "downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
-FFMPEG_PATH = (
+# Windows laptop path. On the cloud (Linux) this path does not exist,
+# so we fall back to the system ffmpeg (installed via packages.txt).
+_WIN_FFMPEG_DIR = (
     r"C:\Users\ADMIN\AppData\Local\Microsoft\WinGet\Packages"
     r"\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe"
     r"\ffmpeg-9.1-full_build-shared\bin"
 )
 
-# Configure FFmpeg for Pydub
-AudioSegment.converter = os.path.join(FFMPEG_PATH, "ffmpeg.exe")
-AudioSegment.ffprobe = os.path.join(FFMPEG_PATH, "ffprobe.exe")
+if os.path.exists(os.path.join(_WIN_FFMPEG_DIR, "ffmpeg.exe")):
+    FFMPEG_DIR = _WIN_FFMPEG_DIR
+    AudioSegment.converter = os.path.join(FFMPEG_DIR, "ffmpeg.exe")
+    AudioSegment.ffprobe = os.path.join(FFMPEG_DIR, "ffprobe.exe")
+else:
+    FFMPEG_DIR = None  # use ffmpeg from PATH
+
+
+def _cookie_file():
+    """
+    Optional YouTube cookies (helps on cloud servers where YouTube blocks bots).
+    - Cloud: put the cookies text in Streamlit Secrets as YT_COOKIES
+    - Local: optionally set YT_COOKIES_FILE=path\\to\\cookies.txt in .env
+    Returns a path to a temporary copy, or None.
+    """
+    text = os.getenv("YT_COOKIES", "").strip()
+
+    if text:
+        if not text.startswith("# Netscape HTTP Cookie File"):
+            text = "# Netscape HTTP Cookie File\n" + text
+        tmp = tempfile.NamedTemporaryFile(
+            mode="w", suffix=".txt", delete=False, encoding="utf-8"
+        )
+        tmp.write(text + "\n")
+        tmp.close()
+        return tmp.name
+
+    path = os.getenv("YT_COOKIES_FILE", "").strip()
+    if path and os.path.exists(path):
+        # yt-dlp may rewrite the cookie file, so work on a copy
+        tmp = tempfile.NamedTemporaryFile(suffix=".txt", delete=False)
+        tmp.close()
+        shutil.copyfile(path, tmp.name)
+        return tmp.name
+
+    return None
 
 
 def download_youtube_audio(url: str) -> str:
@@ -26,7 +63,8 @@ def download_youtube_audio(url: str) -> str:
     ydl_opts = {
         "format": "bestaudio/best",
         "outtmpl": output_path,
-        "ffmpeg_location": FFMPEG_PATH,
+        "noplaylist": True,          # only the one video, never the whole playlist
+        "retries": 3,
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
@@ -36,12 +74,29 @@ def download_youtube_audio(url: str) -> str:
         "quiet": True,
     }
 
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+    if FFMPEG_DIR:
+        ydl_opts["ffmpeg_location"] = FFMPEG_DIR
 
-        info = ydl.extract_info(url, download=True)
+    # yt-dlp needs a JavaScript runtime. Deno is used by default; on the cloud
+    # we install nodejs, so tell yt-dlp to use it when deno is missing.
+    if not shutil.which("deno") and shutil.which("node"):
+        ydl_opts["js_runtimes"] = {"node": {}}
 
-        filename = ydl.prepare_filename(info)
-        filename = os.path.splitext(filename)[0] + ".wav"
+    cookie_path = _cookie_file()
+    if cookie_path:
+        print("Using YouTube cookies.")
+        ydl_opts["cookiefile"] = cookie_path
+
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+
+            info = ydl.extract_info(url, download=True)
+
+            filename = ydl.prepare_filename(info)
+            filename = os.path.splitext(filename)[0] + ".wav"
+    finally:
+        if cookie_path and os.path.exists(cookie_path):
+            os.remove(cookie_path)
 
     if not os.path.exists(filename):
         raise FileNotFoundError(f"Downloaded WAV not found: {filename}")
