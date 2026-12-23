@@ -11,9 +11,10 @@ langchain-community>=0.3.0
 langchain-mistralai>=0.2.0
 langchain-text-splitters>=0.3.0
 
-# RAG (in-memory Chroma + Mistral embeddings, no torch)
+# RAG (in-memory Chroma + fastembed, no torch)
 chromadb>=0.5.5
 langchain-chroma>=0.1.4
+fastembed>=0.3.0
 
 # Export
 fpdf2>=2.8.0
