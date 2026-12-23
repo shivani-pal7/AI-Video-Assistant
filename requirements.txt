@@ -1,0 +1,25 @@
+streamlit>=1.38.0
+
+# Audio / video ingestion
+yt-dlp
+pydub
+
+# LangChain + Mistral
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langchain-mistralai>=0.2.0
+langchain-text-splitters>=0.3.0
+
+# RAG (in-memory Chroma + Mistral embeddings, no torch)
+chromadb>=0.5.5
+langchain-chroma>=0.1.4
+
+# Export
+fpdf2>=2.8.0
+
+# Utilities
+python-dotenv>=1.0.1
+pydantic>=2.8.0
+requests
+tqdm>=4.66.0

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <div class="bg">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <header class="nav">
+    <div class="logo">
+      <span class="logo-icon">🎬</span>
+      <span>AI Video <b>Assistant</b></span>
+    </div>
+    <div class="nav-right">
+      <button id="newBtn" class="btn ghost hidden">＋ New video</button>
+      <button id="themeBtn" class="icon-btn" title="Theme badlo">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- HOME -->
+    <section id="home">
+      <div class="hero">
+        <span class="badge">✨ AI powered</span>
+        <h1>Video ko <span class="grad">samjho</span>,<br />dekhe bina.</h1>
+        <p>YouTube link ya file daalo — summary, action items, decisions aur chat, sab kuch kuch hi seconds me.</p>
+      </div>
+
+      <div class="card input-card">
+        <div class="seg" id="modeSeg">
+          <button class="seg-btn active" data-mode="url">🔗 YouTube URL</button>
+          <button class="seg-btn" data-mode="file">📁 Upload file</button>
+        </div>
+
+        <div id="urlPane">
+          <input id="urlInput" class="input" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+
+        <div id="filePane" class="hidden">
+          <label id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept=".mp3,.wav,.m4a,.mp4,.mkv,.webm,.mov,audio/*,video/*" hidden />
+            <div class="dz-icon">☁️</div>
+            <div class="dz-title" id="dzTitle">File yahan drag karo ya click karo</div>
+            <div class="dz-sub">mp3, wav, m4a, mp4, mkv, webm, mov</div>
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="lang">
+            <span class="lang-label">🌐 Language</span>
+            <div class="seg small" id="langSeg">
+              <button class="seg-btn active" data-lang="english">English</button>
+              <button class="seg-btn" data-lang="hinglish">Hinglish</button>
+            </div>
+          </div>
+          <button id="analyzeBtn" class="btn primary">✨ Analyze karo</button>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature"><span>📋</span><b>Summary</b><small>Poore video ka short saar</small></div>
+        <div class="feature"><span>✅</span><b>Action Items</b><small>Kya kaam karna hai</small></div>
+        <div class="feature"><span>🔑</span><b>Decisions</b><small>Kaunse faisle hue</small></div>
+        <div class="feature"><span>💬</span><b>Chat</b><small>Video se sawaal poochho</small></div>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <section id="loading" class="hidden">
+      <div class="card loader-card">
+        <div class="spinner"></div>
+        <h2>Process ho raha hai...</h2>
+        <p class="muted">Video ki length ke hisaab se thoda time lag sakta hai.</p>
+        <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+        <ul id="stepList" class="steps"></ul>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="hidden">
+      <div class="result-head">
+        <div>
+          <span class="badge">📌 Analysis ready</span>
+          <h2 id="resTitle" class="res-title"></h2>
+        </div>
+        <a id="downloadBtn" class="btn primary" href="#">⬇️ Report download</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div id="stWords" class="stat-num">0</div><div class="stat-lbl">Words</div></div>
+        <div class="stat"><div id="stRead" class="stat-num">0</div><div class="stat-lbl">Read time</div></div>
+        <div class="stat"><div id="stLang" class="stat-num">-</div><div class="stat-lbl">Language</div></div>
+        <div class="stat"><div id="stQs" class="stat-num">0</div><div class="stat-lbl">Questions asked</div></div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="summary">📋 Summary</button>
+        <button class="tab" data-tab="action_items">✅ Action Items</button>
+        <button class="tab" data-tab="key_decisions">🔑 Decisions</button>
+        <button class="tab" data-tab="open_questions">❓ Questions</button>
+        <button class="tab" data-tab="transcript">📝 Transcript</button>
+        <button class="tab" data-tab="chat">💬 Chat</button>
+      </div>
+
+      <div class="card panel" id="panel-text">
+        <button class="copy-btn" id="copyBtn">📋 Copy</button>
+        <div id="textContent" class="md"></div>
+      </div>
+
+      <div class="card panel hidden" id="panel-transcript">
+        <input id="trSearch" class="input" placeholder="🔍 Transcript me search karo..." />
+        <div id="trCount" class="muted small-text"></div>
+        <div id="trContent" class="transcript"></div>
+      </div>
+
+      <div class="card panel chat hidden" id="panel-chat">
+        <div id="chatBox" class="chat-box">
+          <div class="msg bot">
+            <div class="avatar">🤖</div>
+            <div class="bubble">Hi! Is video ke baare me kuch bhi poochho 👇</div>
+          </div>
+        </div>
+        <div class="suggest" id="suggest">
+          <button>Is video ka main point kya hai?</button>
+          <button>Kaunse action items hain?</button>
+          <button>Kisne kya kaha?</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" class="input" placeholder="Apna sawaal likho..." autocomplete="off" />
+          <button class="btn primary" type="submit">Send ➤</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
