@@ -249,8 +249,8 @@ st.markdown(
     """
     <div class="hero">
         <h1>🎬 AI Video Assistant</h1>
-        <p>Kisi bhi video ya meeting ko upload karo — summary, action items,
-        decisions aur chat sab kuch ek jagah.</p>
+        <p>Upload any video or meeting — get the summary, action items,
+        decisions and a chat, all in one place.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -261,9 +261,9 @@ st.markdown(
 # ------------------------------------------------------------------ #
 if process_btn:
     if input_mode == "🔗 YouTube URL" and not source:
-        st.warning("Pehle YouTube URL daalo.")
+        st.warning("Please enter a YouTube URL first.")
     elif input_mode == "📁 Upload file" and uploaded is None:
-        st.warning("Pehle koi file upload karo.")
+        st.warning("Please upload a file first.")
     else:
         tmp_path = None
         try:
@@ -278,7 +278,7 @@ if process_btn:
             st.session_state.result = run_pipeline_ui(source, language)
         except Exception as e:
             st.session_state.result = None
-            st.error(f"❌ Kuch gadbad ho gayi: {e}")
+            st.error(f"❌ Something went wrong: {e}")
         finally:
             if tmp_path and os.path.exists(tmp_path):
                 try:
@@ -296,7 +296,7 @@ if result is None:
         """
         <div class="empty-state">
             <div class="big">📹</div>
-            <h3>Shuru karne ke liye sidebar me video add karo</h3>
+            <h3>Add a video in the sidebar to get started</h3>
             <p>
                 <span class="step-pill">1. Link / File</span>
                 <span class="step-pill">2. Language</span>
@@ -355,7 +355,7 @@ else:
             st.markdown(result["open_questions"])
 
     with tab_tr:
-        search = st.text_input("🔍 Transcript me search karo", placeholder="keyword...")
+        search = st.text_input("🔍 Search the transcript", placeholder="keyword...")
         text = result["transcript"]
         if search:
             hits = [
@@ -368,20 +368,20 @@ else:
             st.text_area("Full transcript", text, height=400, label_visibility="collapsed")
 
     with tab_chat:
-        st.caption("Is video / meeting ke baare me kuch bhi poocho.")
+        st.caption("Ask anything about this video / meeting.")
 
         # history
         for msg in st.session_state.messages:
             with st.chat_message(msg["role"], avatar="🧑‍💻" if msg["role"] == "user" else "🤖"):
                 st.markdown(msg["content"])
 
-        if prompt := st.chat_input("Apna sawaal likho..."):
+        if prompt := st.chat_input("Type your question..."):
             st.session_state.messages.append({"role": "user", "content": prompt})
             with st.chat_message("user", avatar="🧑‍💻"):
                 st.markdown(prompt)
 
             with st.chat_message("assistant", avatar="🤖"):
-                with st.spinner("Soch raha hoon..."):
+                with st.spinner("Thinking..."):
                     try:
                         answer = ask_question(result["rag_chain"], prompt)
                     except Exception as e:
